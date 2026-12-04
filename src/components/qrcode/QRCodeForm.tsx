@@ -1,5 +1,6 @@
 import { Button, Checkbox, PasswordInput, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useForm, type UseFormReturnType } from '@mantine/form'
+import { QrCodeIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -55,6 +56,14 @@ export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
           return t('qrcode_form_link_input_validation')
         }
       },
+      text: (value) => {
+        if (currentType !== 'text') {
+          return null
+        }
+        if (!value) {
+          return t('qrcode_form_textarea_validation_empty')
+        }
+      },
     },
   })
   const onSubmitHandler = form.onSubmit(values => onSubmit(values as QRCodeInputValues))
@@ -75,7 +84,7 @@ export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
     <form onSubmit={onSubmitHandler}>
       <Stack>
         {getFields()}
-        <Button type="submit">{t('qrcode_generate_qrcode')}</Button>
+        <Button type="submit" rightSection={<QrCodeIcon />}>{t('qrcode_generate_qrcode')}</Button>
       </Stack>
     </form>
   )
