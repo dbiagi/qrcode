@@ -1,5 +1,6 @@
 import { Button, Checkbox, PasswordInput, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useForm, type UseFormReturnType } from '@mantine/form'
+import { QrCodeIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -7,6 +8,7 @@ import type { QRCodeInputType, QRCodeInputValues } from '@/components/qrcode/ind
 import { isWebUrl } from '@/helper/url.ts'
 
 export interface QRCodeInputProps {
+  key?: number
   type?: QRCodeInputType
   onSubmit: (values: QRCodeInputValues) => void
 }
@@ -33,7 +35,7 @@ function WifiInputs({ form }: { form: UseFormReturnType<Record<string, unknown>>
   )
 }
 
-export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
+export function QRCodeForm({ key, type, onSubmit }: QRCodeInputProps) {
   const currentType = type || 'text'
   const { t } = useTranslation()
   const form = useForm({
@@ -55,6 +57,14 @@ export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
           return t('qrcode_form_link_input_validation')
         }
       },
+      text: (value) => {
+        if (currentType !== 'text') {
+          return null
+        }
+        if (!value) {
+          return t('qrcode_form_textarea_validation_empty')
+        }
+      },
     },
   })
   const onSubmitHandler = form.onSubmit(values => onSubmit(values as QRCodeInputValues))
@@ -72,10 +82,10 @@ export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
   }
 
   return (
-    <form onSubmit={onSubmitHandler}>
+    <form key={key} onSubmit={onSubmitHandler}>
       <Stack>
         {getFields()}
-        <Button type="submit">{t('qrcode_generate_qrcode')}</Button>
+        <Button type="submit" rightSection={<QrCodeIcon />}>{t('qrcode_generate_qrcode')}</Button>
       </Stack>
     </form>
   )

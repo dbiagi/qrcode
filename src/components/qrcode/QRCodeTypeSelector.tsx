@@ -4,14 +4,16 @@ import { ImageIcon, LinkIcon, TextboxIcon, WifiHighIcon } from '@phosphor-icons/
 import type { QRCodeInputType } from '@/components/qrcode/index.ts'
 
 type QRCodeTypeSelectorProps = {
+  selectType?: QRCodeInputType
   onChange?: (value: QRCodeInputType) => void
 }
 
-export function QRCodeTypeSelector({ onChange }: QRCodeTypeSelectorProps) {
+export function QRCodeTypeSelector({ selectType, onChange }: QRCodeTypeSelectorProps) {
   return (
     <>
       <SegmentedControl
         defaultValue="text"
+        value={selectType}
         data={[
           { value: 'text', label: <TextboxIcon /> },
           { value: 'image', label: <ImageIcon /> },
