@@ -1,0 +1,18 @@
+#!/bin/sh
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+
+echo "pre-commit: running npm run lint:fix"
+if ! npm run --silent lint:fix; then
+  echo "pre-commit: lint errors remain that could not be auto-fixed. Commit aborted." >&2
+  exit 1
+fi
+
+# Re-stage files that were already staged so the auto-fixes go into the commit.
+if [ -n "$STAGED" ]; then
+  echo "$STAGED" | while IFS= read -r file; do
+    [ -f "$file" ] && git add -- "$file"
+  done
+fi
+
+exit 0
