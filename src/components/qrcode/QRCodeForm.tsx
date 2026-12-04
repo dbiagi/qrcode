@@ -8,6 +8,7 @@ import type { QRCodeInputType, QRCodeInputValues } from '@/components/qrcode/ind
 import { isWebUrl } from '@/helper/url.ts'
 
 export interface QRCodeInputProps {
+  key?: number
   type?: QRCodeInputType
   onSubmit: (values: QRCodeInputValues) => void
 }
@@ -34,7 +35,7 @@ function WifiInputs({ form }: { form: UseFormReturnType<Record<string, unknown>>
   )
 }
 
-export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
+export function QRCodeForm({ key, type, onSubmit }: QRCodeInputProps) {
   const currentType = type || 'text'
   const { t } = useTranslation()
   const form = useForm({
@@ -81,7 +82,7 @@ export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
   }
 
   return (
-    <form onSubmit={onSubmitHandler}>
+    <form key={key} onSubmit={onSubmitHandler}>
       <Stack>
         {getFields()}
         <Button type="submit" rightSection={<QrCodeIcon />}>{t('qrcode_generate_qrcode')}</Button>

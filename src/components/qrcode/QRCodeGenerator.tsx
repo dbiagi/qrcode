@@ -24,6 +24,8 @@ export function QRCodeGenerator({ initialType = 'text', initialData = {} as QRCo
   const [selectedType, setSelectedType] = useState<QRCodeInputType>(initialType)
   const [data, setData] = useState(initialData)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  // Changing this key remounts QRCodeForm, which resets its internal useForm state to initialValues.
+  const [formKey, setFormKey] = useState(0)
 
   const onTypeChange = (value: QRCodeInputType) => {
     setSelectedType(value)
@@ -41,10 +43,16 @@ export function QRCodeGenerator({ initialType = 'text', initialData = {} as QRCo
   }
 
   const onClearHandler = () => {
-
+    setSelectedType(initialType)
+    setData(initialData)
+    setIsSubmitted(false)
+    setFormKey(key => key + 1)
   }
 
   const onDownloadHandler = async () => {
+    if (!isSubmitted) {
+      return
+    }
     await qrCode.download({ extension: 'png' })
   }
 
@@ -52,7 +60,7 @@ export function QRCodeGenerator({ initialType = 'text', initialData = {} as QRCo
     <SimpleGrid minColWidth="min(100%, 18rem)" autoFlow="auto-fit" spacing="xl">
       <Stack gap="md">
         <QRCodeTypeSelector selectType={selectedType} onChange={onTypeChange} />
-        <QRCodeForm type={selectedType as QRCodeInputType} onSubmit={onSubmitHandler} />
+        <QRCodeForm key={formKey} type={selectedType as QRCodeInputType} onSubmit={onSubmitHandler} />
       </Stack>
       <Stack>
         <div className={classes.preview}>
