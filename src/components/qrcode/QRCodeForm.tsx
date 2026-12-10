@@ -1,91 +1,178 @@
-import { Button, Checkbox, PasswordInput, Select, Stack, Textarea, TextInput } from '@mantine/core'
-import { useForm, type UseFormReturnType } from '@mantine/form'
-import { QrCodeIcon } from '@phosphor-icons/react'
-import type { ReactNode } from 'react'
+import QrCodeIcon from '@mui/icons-material/QrCode'
+import {
+  Button,
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  MenuItem,
+  Select,
+  Stack,
+  TextField,
+} from '@mui/material'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { QRCodeInputType, QRCodeInputValues } from '@/components/qrcode/index.ts'
 import { isWebUrl } from '@/helper/url.ts'
 
 export interface QRCodeInputProps {
-  key?: number
   type?: QRCodeInputType
   onSubmit: (values: QRCodeInputValues) => void
 }
 
-function WifiInputs({ form }: { form: UseFormReturnType<Record<string, unknown>> }) {
+type FormValues = {
+  text: string
+  image: string
+  ssid: string
+  password: string
+  encryption: string
+  hidden: boolean
+  link: string
+}
+
+type FormErrors = Partial<Record<keyof FormValues, string>>
+
+const INITIAL_VALUES: FormValues = {
+  text: '',
+  image: '',
+  ssid: '',
+  password: '',
+  encryption: 'WPA',
+  hidden: false,
+  link: '',
+}
+
+function WifiInputs({
+  values,
+  onChange,
+}: {
+  values: FormValues
+  onChange: <K extends keyof FormValues>(field: K, value: FormValues[K]) => void
+}) {
   const { t } = useTranslation()
 
   return (
-    <Stack gap="md">
-      <TextInput key={form.key('ssid')} {...form.getInputProps('ssid')} description={t('qrcode_form_wifi_ssid_description')} />
-      <PasswordInput key={form.key('password')} {...form.getInputProps('password')} description={t('qrcode_form_wifi_password_description')} />
-      <Select
-        key={form.key('encryption')}
-        {...form.getInputProps('encryption')}
-        description={t('qrcode_form_wifi_encryption_description')}
-        data={[
-          { value: 'WPA', label: 'WPA/WPA2/WPA3' },
-          { value: 'WEP', label: 'WEP' },
-          { value: 'nopass', label: t('qrcode_form_wifi_encryption_none') },
-        ]}
+    <Stack spacing={2}>
+      <TextField
+        fullWidth
+        value={values.ssid}
+        onChange={e => onChange('ssid', e.target.value)}
+        helperText={t('qrcode_form_wifi_ssid_description')}
       />
-      <Checkbox key={form.key('hidden')} {...form.getInputProps('hidden', { type: 'checkbox' })} label={t('qrcode_form_wifi_hidden_label')} />
+      <TextField
+        fullWidth
+        type="password"
+        value={values.password}
+        onChange={e => onChange('password', e.target.value)}
+        helperText={t('qrcode_form_wifi_password_description')}
+      />
+      <FormControl fullWidth>
+        <Select
+          value={values.encryption}
+          onChange={e => onChange('encryption', e.target.value)}
+        >
+          <MenuItem value="WPA">WPA/WPA2/WPA3</MenuItem>
+          <MenuItem value="WEP">WEP</MenuItem>
+          <MenuItem value="nopass">{t('qrcode_form_wifi_encryption_none')}</MenuItem>
+        </Select>
+        <FormHelperText>{t('qrcode_form_wifi_encryption_description')}</FormHelperText>
+      </FormControl>
+      <FormControlLabel
+        control={(
+          <Checkbox
+            checked={values.hidden}
+            onChange={e => onChange('hidden', e.target.checked)}
+          />
+        )}
+        label={t('qrcode_form_wifi_hidden_label')}
+      />
     </Stack>
   )
 }
 
-export function QRCodeForm({ key, type, onSubmit }: QRCodeInputProps) {
+export function QRCodeForm({ type, onSubmit }: QRCodeInputProps) {
   const currentType = type || 'text'
   const { t } = useTranslation()
-  const form = useForm({
-    initialValues: {
-      text: '',
-      image: '',
-      ssid: '',
-      password: '',
-      encryption: 'WPA',
-      hidden: false,
-      link: '',
-    },
-    validate: {
-      link: (value) => {
-        if (currentType !== 'link') {
-          return null
-        }
-        if (!isWebUrl(value)) {
-          return t('qrcode_form_link_input_validation')
-        }
-      },
-      text: (value) => {
-        if (currentType !== 'text') {
-          return null
-        }
-        if (!value) {
-          return t('qrcode_form_textarea_validation_empty')
-        }
-      },
-    },
-  })
-  const onSubmitHandler = form.onSubmit(values => onSubmit(values as QRCodeInputValues))
+  const [values, setValues] = useState<FormValues>(INITIAL_VALUES)
+  const [errors, setErrors] = useState<FormErrors>({})
+
+  const handleChange = <K extends keyof FormValues>(field: K, value: FormValues[K]) => {
+    setValues(prev => ({ ...prev, [field]: value }))
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }))
+    }
+  }
+
+  const validate = (): FormErrors => {
+    const nextErrors: FormErrors = {}
+    if (currentType === 'link' && !isWebUrl(values.link)) {
+      nextErrors.link = t('qrcode_form_link_input_validation')
+    }
+    if (currentType === 'text' && !values.text) {
+      nextErrors.text = t('qrcode_form_textarea_validation_empty')
+    }
+    return nextErrors
+  }
+
+  const onSubmitHandler = (e: FormEvent) => {
+    e.preventDefault()
+    const nextErrors = validate()
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors)
+      return
+    }
+    onSubmit(values as unknown as QRCodeInputValues)
+  }
+
   const getFields = (): ReactNode => {
     switch (currentType) {
       case 'text':
-        return <Textarea key={form.key('text')} {...form.getInputProps('text')} description={t('qrcode_form_textarea_description')} />
+        return (
+          <TextField
+            fullWidth
+            multiline
+            minRows={3}
+            value={values.text}
+            onChange={e => handleChange('text', e.target.value)}
+            error={Boolean(errors.text)}
+            helperText={errors.text || t('qrcode_form_textarea_description')}
+          />
+        )
       case 'image':
-        return <TextInput key={form.key('image')} {...form.getInputProps('image')} description={t('qrcode_form_image_input_description')} placeholder={t('qrcode_form_image_input_wip')} disabled />
+        return (
+          <TextField
+            fullWidth
+            disabled
+            value={values.image}
+            onChange={e => handleChange('image', e.target.value)}
+            placeholder={t('qrcode_form_image_input_wip')}
+            helperText={t('qrcode_form_image_input_description')}
+          />
+        )
       case 'wifi':
-        return <WifiInputs form={form} />
+        return <WifiInputs values={values} onChange={handleChange} />
       case 'link':
-        return <TextInput key={form.key('link')} {...form.getInputProps('link')} description={t('qrcode_form_link_input_description')} placeholder={t('qrcode_form_link_input_placeholder')} />
+        return (
+          <TextField
+            fullWidth
+            value={values.link}
+            onChange={e => handleChange('link', e.target.value)}
+            placeholder={t('qrcode_form_link_input_placeholder')}
+            error={Boolean(errors.link)}
+            helperText={errors.link || t('qrcode_form_link_input_description')}
+          />
+        )
     }
   }
 
   return (
-    <form key={key} onSubmit={onSubmitHandler}>
-      <Stack>
+    <form onSubmit={onSubmitHandler}>
+      <Stack spacing={2}>
         {getFields()}
-        <Button type="submit" rightSection={<QrCodeIcon />}>{t('qrcode_generate_qrcode')}</Button>
+        <Button type="submit" variant="contained" endIcon={<QrCodeIcon />}>
+          {t('qrcode_generate_qrcode')}
+        </Button>
       </Stack>
     </form>
   )

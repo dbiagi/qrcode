@@ -11,13 +11,14 @@ A simple web app that generates QR codes from user input and lets you download t
 
 - Generate QR codes for **text**, **links** and **WiFi networks** (image QR codes are a work in progress)
 - Download the generated QR code
+- Light and dark mode with a toggle (defaults to system preference)
 - Available in English and Portuguese
 
 ## Built with
 
 - [React](https://react.dev/) — UI library
 - [Vite](https://vite.dev/) — build tool and dev server
-- [Mantine](https://mantine.dev/) — component library
+- [Material UI](https://mui.com/material-ui/) — component library
 - [qr-code-styling](https://github.com/kozakdenys/qr-code-styling) — QR code rendering
 - [i18next](https://www.i18next.com/) — translations
 

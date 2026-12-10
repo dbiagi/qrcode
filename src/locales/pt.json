@@ -1,5 +1,22 @@
 {
-  "title": "Gerador de QRCode",
-  "supported_languages": "Idiomas Suportados",
-  "qrcode_textarea_placeholder": "Digite o texto para gerar o código QR"
+  "title": "Gerador de QR Code",
+  "supported_languages": "Idiomas suportados",
+  "language.en": "English",
+  "language.pt": "Português",
+  "qrcode_form_textarea_description": "Digite o texto do QR code",
+  "qrcode_form_textarea_validation_empty": "Por favor, digite algum texto",
+  "qrcode_form_image_input_description": "Envie a imagem do QR code",
+  "qrcode_form_image_input_wip": "Em desenvolvimento",
+  "qrcode_form_link_input_description": "Digite o link do QR code",
+  "qrcode_form_link_input_placeholder": "https://exemplo.com",
+  "qrcode_form_link_input_validation": "Por favor, digite uma URL válida",
+  "qrcode_form_wifi_ssid_description": "Digite o nome da rede Wi-Fi (SSID)",
+  "qrcode_form_wifi_password_description": "Digite a senha da rede Wi-Fi",
+  "qrcode_form_wifi_encryption_description": "Selecione o tipo de criptografia da rede Wi-Fi",
+  "qrcode_form_wifi_encryption_none": "Nenhuma",
+  "qrcode_form_wifi_hidden_label": "Rede oculta",
+  "qrcode_generate_qrcode": "Gerar",
+  "qrcode_placeholder_img_alt": "O QR code aparecerá aqui",
+  "qrcode_clear_button_text": "Limpar",
+  "qrcode_download_button_text": "Baixar"
 }
