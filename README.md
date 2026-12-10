@@ -4,8 +4,13 @@ A simple web app that generates QR codes from user input and lets you download t
 
 **[Live demo](https://dbiagi.github.io/qrcode/)**
 
-<!-- Replace the path below with your screenshot -->
-![Screenshot](docs/Screenshot_1.png)
+## Screenshots
+
+### Desktop
+![Screenshot Desktop](docs/desktop_version.png)
+
+### Mobile
+![Screenshot Mobile](docs/mobile_version.png)
 
 ## Features
 
