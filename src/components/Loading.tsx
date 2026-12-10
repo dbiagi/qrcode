@@ -1,11 +1,11 @@
-import { Center } from '@mantine/core'
+import { Box } from '@mui/material'
 
 import loadingImage from '@/assets/images/loading.gif'
 
 export function Loading() {
   return (
-    <Center pos="fixed" inset={0}>
+    <Box sx={{ position: 'fixed', inset: 0, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <img src={loadingImage} alt="Loading" width={64} height={64} />
-    </Center>
+    </Box>
   )
 }

@@ -1,5 +1,8 @@
-import { SegmentedControl } from '@mantine/core'
-import { ImageIcon, LinkIcon, TextboxIcon, WifiHighIcon } from '@phosphor-icons/react'
+import ImageIcon from '@mui/icons-material/Image'
+import LinkIcon from '@mui/icons-material/Link'
+import TextFieldsIcon from '@mui/icons-material/TextFields'
+import WifiIcon from '@mui/icons-material/Wifi'
+import { ToggleButton, ToggleButtonGroup } from '@mui/material'
 
 import type { QRCodeInputType } from '@/components/qrcode/index.ts'
 
@@ -8,20 +11,31 @@ type QRCodeTypeSelectorProps = {
   onChange?: (value: QRCodeInputType) => void
 }
 
-export function QRCodeTypeSelector({ selectType, onChange }: QRCodeTypeSelectorProps) {
+export function QRCodeTypeSelector({ selectType = 'text', onChange }: QRCodeTypeSelectorProps) {
   return (
-    <>
-      <SegmentedControl
-        defaultValue="text"
-        value={selectType}
-        data={[
-          { value: 'text', label: <TextboxIcon /> },
-          { value: 'image', label: <ImageIcon /> },
-          { value: 'wifi', label: <WifiHighIcon /> },
-          { value: 'link', label: <LinkIcon /> },
-        ]}
-        onChange={onChange}
-      />
-    </>
+    <ToggleButtonGroup
+      exclusive
+      fullWidth
+      value={selectType}
+      onChange={(_, newValue: QRCodeInputType | null) => {
+        if (newValue !== null) {
+          onChange?.(newValue)
+        }
+      }}
+      aria-label="QR code type"
+    >
+      <ToggleButton value="text" aria-label="text">
+        <TextFieldsIcon />
+      </ToggleButton>
+      <ToggleButton value="image" aria-label="image">
+        <ImageIcon />
+      </ToggleButton>
+      <ToggleButton value="wifi" aria-label="wifi">
+        <WifiIcon />
+      </ToggleButton>
+      <ToggleButton value="link" aria-label="link">
+        <LinkIcon />
+      </ToggleButton>
+    </ToggleButtonGroup>
   )
 }

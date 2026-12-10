@@ -1,5 +1,6 @@
-import { Button, Group, SimpleGrid, Stack } from '@mantine/core'
-import { BroomIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
+import CleaningServicesIcon from '@mui/icons-material/CleaningServices'
+import DownloadIcon from '@mui/icons-material/Download'
+import { Box, Button, Stack } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,8 +9,6 @@ import { QRCodeForm } from '@/components/qrcode/QRCodeForm.tsx'
 import { QRCodeImage } from '@/components/qrcode/QRCodeImage.tsx'
 import { QRCodeTypeSelector } from '@/components/qrcode/QRCodeTypeSelector.tsx'
 import { useStylingQRCode } from '@/hooks/qrcode/useStylingQRCode'
-
-import classes from './QRCodeGenerator.module.css'
 
 // Intrinsic resolution of the QR code (and of downloaded images). Display size is controlled by CSS.
 const QR_SIZE = 1024
@@ -57,21 +56,43 @@ export function QRCodeGenerator({ initialType = 'text', initialData = {} as QRCo
   }
 
   return (
-    <SimpleGrid minColWidth="min(100%, 18rem)" autoFlow="auto-fit" spacing="xl">
-      <Stack gap="md">
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 18rem), 1fr))',
+        gap: 4,
+      }}
+    >
+      <Stack spacing={2}>
         <QRCodeTypeSelector selectType={selectedType} onChange={onTypeChange} />
         <QRCodeForm key={formKey} type={selectedType as QRCodeInputType} onSubmit={onSubmitHandler} />
       </Stack>
-      <Stack>
-        <div className={classes.preview}>
+      <Stack spacing={2}>
+        <Box
+          sx={{
+            'width': '100%',
+            'maxWidth': 300,
+            'mx': 'auto',
+            'alignSelf': 'center',
+            '& svg, & canvas, & img': {
+              display: 'block',
+              width: '100%',
+              height: 'auto',
+            },
+          }}
+        >
           {isSubmitted && (<div ref={qrcodeContainer} />)}
           {!isSubmitted && <QRCodeImage alt={t('qrcode_placeholder_img_alt')} height={QR_SIZE} width={QR_SIZE} />}
-        </div>
-        <Group justify="center">
-          <Button onClick={onClearHandler} rightSection={<BroomIcon />}>{t('qrcode_clear_button_text')}</Button>
-          <Button onClick={onDownloadHandler} rightSection={<DownloadSimpleIcon />}>{t('qrcode_download_button_text')}</Button>
-        </Group>
+        </Box>
+        <Stack direction="row" spacing={2} sx={{ justifyContent: 'center' }}>
+          <Button variant="outlined" onClick={onClearHandler} endIcon={<CleaningServicesIcon />}>
+            {t('qrcode_clear_button_text')}
+          </Button>
+          <Button variant="contained" onClick={onDownloadHandler} endIcon={<DownloadIcon />}>
+            {t('qrcode_download_button_text')}
+          </Button>
+        </Stack>
       </Stack>
-    </SimpleGrid>
+    </Box>
   )
 }
